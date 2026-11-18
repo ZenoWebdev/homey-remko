@@ -6,6 +6,7 @@ module.exports = class RemkoApp extends Homey.App {
     const action = (name, method) => this.homey.flow.getActionCard(name).registerRunListener(async args => args.device[method](args));
     action('set_room_temperature', 'setRoomTemperature');
     action('set_climate_mode', 'setClimateMode');
+    action('set_standby', 'setStandby');
     action('set_hygiene_mode', 'setHygieneMode');
     action('set_hygiene_schedule', 'setHygieneSchedule');
     action('start_hygiene_cycle', 'startHygieneCycle');

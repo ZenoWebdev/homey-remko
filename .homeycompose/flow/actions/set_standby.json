@@ -1,0 +1,11 @@
+{
+  "title": { "en": "Set standby", "nl": "Stel stand-by in" },
+  "titleFormatted": { "en": "Turn standby [[standby]]", "nl": "Zet stand-by [[standby]]" },
+  "args": [
+    { "name": "device", "type": "device", "filter": "driver_id=remko" },
+    { "name": "standby", "type": "dropdown", "title": { "en": "Standby", "nl": "Stand-by" }, "values": [
+      { "id": "on", "label": { "en": "on", "nl": "aan" } },
+      { "id": "off", "label": { "en": "off", "nl": "uit" } }
+    ] }
+  ]
+}

@@ -10,5 +10,9 @@
   },
   "0.1.3": {
     "en": "Added live heat pump operating state, including heating, cooling, circulation and hot-water charging."
+  },
+  "0.1.8": {
+    "en": "Added standby on/off control and a Flow action. Turning standby off restores the last active climate mode. Automatic, heating and cooling remain selectable, and the controller's current climate mode is visible on the sensor page.",
+    "nl": "Stand-by aan/uit en een Flow-actie toegevoegd. Bij uitschakelen van stand-by keert de laatst gebruikte klimaatmodus terug. Automatisch, verwarmen en koelen blijven kiesbaar; de actuele klimaatmodus staat op de sensorpagina."
   }
 }

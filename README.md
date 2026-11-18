@@ -7,10 +7,10 @@ Getest op een **REMKO WKF 80 met Smart Web**. Andere REMKO-modellen met dezelfde
 ## Functies
 
 - Kamer- en gewenste temperatuur uitlezen; gewenste temperatuur in stappen van 0,5 °C instellen.
-- Klimaatmodus automatisch, verwarmen of koelen kiezen.
+- Kies de klimaatmodus automatisch, verwarmen of koelen via de keuzelijst. De actuele controllerstand (ook stand-by) staat als alleen-lezen status op de sensorpagina van het apparaat. De aan/uit-knop schakelt stand-by in of uit; bij uitschakelen wordt de laatst gebruikte actieve modus hersteld (standaard automatisch als die niet bekend is). Dit kan ook via de Flow-actie **Stel stand-by in**.
 - Buiten-, systeemaanvoer-, systeemretour- en warmwatertemperatuur uitlezen. De controller exposeert op deze installatie geen bruikbare afzonderlijke vloerverwarmingssensor; de twee systeemtemperaturen zijn daarom ook zo gelabeld.
 - Hygiënemodus uit/gepland/dynamisch, wekelijkse dag en tijd, en actuele status lezen of instellen. De laatste **door deze app waargenomen** afloop wordt bewaard; de controller biedt via deze interface geen historische datum van een eerder voltooide cyclus.
-- Actuele bedrijfstoestand uitlezen, bijvoorbeeld verwarmen, koelen, circulatie, warm water laden of stand-by. Dit is de werkelijke controllerstatus en staat los van de ingestelde klimaatmodus.
+- Actuele bedrijfstoestand uitlezen, bijvoorbeeld verwarmen, koelen, circulatie, warm water laden of stand-by. Dit is de werkelijke controllerstatus en staat los van de ingestelde klimaatmodus en de aan/uit-knop.
 - Flow-actie **Start reinigingscyclus via planning**: plant de statische cyclus twee minuten na de controllerklok, volgt of de controller hem actief meldt en herstelt de bestaande dag en tijd na afloop of als hij niet binnen zeven minuten begint. Deze functie vereist dat Gepland al is ingeschakeld en de installatie een geschikte extra warmtebron heeft. De actie gebruikt geen relais-testovername.
 - Flow-acties **Start/stop extra boilerladen**. Start verhoogt tijdelijk het warmwaterdoel naar de ingestelde waarde (standaard 55 °C). Stop of het maximum van 180 minuten herstelt de oorspronkelijke instelling, zolang niemand die intussen zelf heeft veranderd. De REMKO-app meet zelf geen PV-productie; gebruik daarvoor een andere Homey-app als Flow-voorwaarde.
 - REMKO-weer per uur, gekoppeld aan de klok van de controller. Het dagoverzicht en de Flow-tokens bevatten alleen resterende uren van vandaag: minimum/maximum, neerslag en aantal heldere of lichtbewolkte uren. Oude vrijdag-/zaterdaguren worden op zondag gefilterd.

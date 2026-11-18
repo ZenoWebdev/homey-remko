@@ -4,6 +4,15 @@ const { IDS, scalar, raw, encode, decodeClockTime, encodeClockTime, decodePumpDa
 
 const MODE_TO_RAW = { auto: 1, heat: 2, cool: 4 };
 const RAW_TO_MODE = { 1: 'auto', 2: 'heat', 4: 'cool' };
+const STANDBY_RAW = 3;
+const MODE_PICKER_OPTIONS = {
+  title: { en: 'Climate mode', nl: 'Klimaatmodus' },
+  values: [
+    { id: 'auto', title: { en: 'Automatic', nl: 'Automatisch' } },
+    { id: 'heat', title: { en: 'Heating', nl: 'Verwarmen' } },
+    { id: 'cool', title: { en: 'Cooling', nl: 'Koelen' } },
+  ],
+};
 const HYGIENE_TO_RAW = { off: 0, static: 1, dynamic: 2 };
 const RAW_TO_HYGIENE = { 0: 'off', 1: 'static', 2: 'dynamic' };
 const DAYS = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
@@ -12,6 +21,17 @@ const OPERATING_STATES = ['unknown', 'fault', 'defrost', 'defrost_buffer', 'hot_
 module.exports = class RemkoDevice extends Homey.Device {
   async onInit() {
     if (!this.hasCapability('operating_state')) await this.addCapability('operating_state');
+    if (!this.hasCapability('onoff')) await this.addCapability('onoff');
+    if (!this.hasCapability('current_climate_mode')) await this.addCapability('current_climate_mode');
+    if (this.getStoreValue('switchLabelRestored') !== true) {
+      await this.setCapabilityOptions('onoff', { title: { en: 'Turned on', nl: 'Aangezet' } });
+      await this.setStoreValue('switchLabelRestored', true);
+    }
+    if (this.getStoreValue('modePickerVersion') !== 2) {
+      await this.setCapabilityOptions('thermostat_mode', MODE_PICKER_OPTIONS);
+      await this.setStoreValue('modePickerVersion', 2);
+    }
+    this.registerCapabilityListener('onoff', value => this.setStandby({ standby: value ? 'off' : 'on' }));
     this.registerCapabilityListener('target_temperature', value => this.setRoomTemperature({ temperature: value }));
     this.registerCapabilityListener('thermostat_mode', value => this.setClimateMode({ mode: value }));
     this.registerCapabilityListener('hygiene_mode', value => this.setHygieneMode({ mode: value }));
@@ -71,8 +91,21 @@ module.exports = class RemkoDevice extends Homey.Device {
       const value = scalar(values[id], 1, true);
       if (value !== null && value > -60 && value < 150) await this.setCap(cap, value);
     }
-    const mode = RAW_TO_MODE[raw(values[IDS.mode])];
-    if (mode) await this.setCap('thermostat_mode', mode);
+    const rawMode = raw(values[IDS.mode]);
+    const mode = RAW_TO_MODE[rawMode];
+    if (rawMode !== null) {
+      const currentMode = mode || (rawMode === STANDBY_RAW ? 'standby' : 'unknown');
+      await this.setCap('current_climate_mode', currentMode);
+    }
+    if (mode) {
+      if (this.getStoreValue('lastActiveMode') !== mode) await this.setStoreValue('lastActiveMode', mode);
+      await this.setCap('thermostat_mode', mode);
+      await this.setCap('onoff', true);
+    } else if (rawMode === STANDBY_RAW) {
+      const previous = this.getStoreValue('lastActiveMode');
+      await this.setCap('thermostat_mode', Object.hasOwn(MODE_TO_RAW, previous) ? previous : 'auto');
+      await this.setCap('onoff', false);
+    }
     const operatingState = raw(values[IDS.operatingState]);
     if (operatingState !== null) await this.setCap('operating_state', OPERATING_STATES[operatingState] || 'unknown');
     const hygiene = RAW_TO_HYGIENE[raw(values[IDS.hygieneMode])];
@@ -119,8 +152,24 @@ module.exports = class RemkoDevice extends Homey.Device {
     throw new Error('REMKO bevestigde de gewenste kamertemperatuur niet');
   }
   async setClimateMode({ mode }) {
-    if (!MODE_TO_RAW[mode]) throw new RangeError('Ongeldige klimaatmodus');
+    if (!Object.hasOwn(MODE_TO_RAW, mode)) throw new RangeError('Ongeldige klimaatmodus');
     await this.connection.write(IDS.mode, encode(MODE_TO_RAW[mode], 1));
+  }
+  async setStandby({ standby }) {
+    if (standby !== 'on' && standby !== 'off') throw new RangeError('Ongeldige stand-byinstelling');
+    const rawMode = this.requireCurrent(IDS.mode);
+    const mode = RAW_TO_MODE[rawMode];
+    if (!mode && rawMode !== STANDBY_RAW) throw new Error('Huidige klimaatmodus is onbekend');
+    if (standby === 'on') {
+      if (mode) {
+        await this.setStoreValue('lastActiveMode', mode);
+        await this.connection.write(IDS.mode, encode(STANDBY_RAW, 1));
+      }
+    } else if (rawMode === STANDBY_RAW) {
+      const previous = this.getStoreValue('lastActiveMode');
+      await this.setClimateMode({ mode: Object.hasOwn(MODE_TO_RAW, previous) ? previous : 'auto' });
+    }
+    return true;
   }
   async setHygieneMode({ mode }) {
     if (!(mode in HYGIENE_TO_RAW)) throw new RangeError('Ongeldige reinigingsmodus');
